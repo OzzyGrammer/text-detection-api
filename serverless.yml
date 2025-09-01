@@ -1,0 +1,44 @@
+service: text-detection-api
+frameworkVersion: '3'
+provider:
+  name: aws
+  region: af-south-1
+  profile: ${opt:aws-profile, 'develop'}
+  ecr:
+    images:
+      appimage:
+        path: ./
+        platform: linux/amd64
+
+functions:
+  api:
+    image:
+      name: appimage
+    events:
+      - http:
+          path: /{proxy+}
+          method: ANY
+
+plugins:
+  - serverless-offline
+
+
+custom:
+
+
+ # For how long should the parameters be cached
+  parameter_ttl:
+    dev: '60'
+    prod: '300'
+
+  vpc_settings:
+    dev:
+      af-south-1:
+        subnetIds:
+          - subnet-0133f880c42d9b59b
+          - subnet-0102799ae2c33c5d5
+
+
+  pythonRequirements:
+    dockerizePip: non-linux
+    layer: true
